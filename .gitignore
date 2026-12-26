@@ -1,0 +1,9 @@
+/.venv/
+/data/
+/scratch/
+__pycache__/
+*.py[cod]
+/.run-*/
+/.streamlit/secrets.toml
+/CSC342_Final_Term_Project_Instructions.pdf
+/CSC342_Project_Allocation.xlsx

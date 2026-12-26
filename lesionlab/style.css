@@ -1,0 +1,71 @@
+.block-container {
+    max-width: 1160px;
+    padding-top: 2.8rem;
+    padding-bottom: 3rem;
+}
+
+.project-hero {
+    color: #fbfcf7;
+    background: linear-gradient(115deg, #112e27 10%, #1b473a 70%, #27634f);
+    border: 1px solid #376a57;
+    border-radius: 24px;
+    padding: clamp(1.55rem, 3vw, 2.35rem);
+    margin: 0.35rem 0 1.15rem;
+}
+
+.project-hero p {
+    font-size: 0.95rem;
+    color: #d1eadb;
+    margin: 0;
+}
+
+.project-hero h1 {
+    font-family: Georgia, serif;
+    color: #fffef3;
+    font-size: clamp(2.35rem, 6vw, 3.75rem);
+    font-weight: 500;
+    line-height: 1.01;
+    letter-spacing: -0.045em;
+    margin: 0.85rem 0 0.95rem;
+    padding: 0;
+    max-width: 15ch;
+}
+
+.project-hero .project-description {
+    max-width: 60ch;
+    font-size: 1.03rem;
+    line-height: 1.6;
+}
+
+.project-footer {
+    border-top: 1px solid #dce4d9;
+    color: #496259;
+    margin-top: 2.5rem;
+    padding: 1.1rem 0 0;
+    font-size: 0.87rem;
+}
+
+[data-testid="stMetric"] {
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    background: #eef3eb;
+}
+
+[data-testid="stTabs"] [role="tab"] {
+    font-weight: 650;
+    padding: 0.5rem 0.35rem;
+}
+
+[data-testid="stFileUploaderDropzone"] {
+    border: 1px dashed #789889;
+    border-radius: 12px;
+}
+
+@media (min-width: 960px) {
+    .project-hero h1 { max-width: none; }
+}
+
+@media (max-width: 600px) {
+    .block-container { padding-top: 1.3rem; }
+    .project-hero { border-radius: 16px; }
+}
