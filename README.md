@@ -96,7 +96,7 @@ Provide `--screenshot path/to/app.png`, `--github-url URL`, and `--live-url URL`
 
 The source and experiment artifacts are in [Rahid-Khan/ml-paper](https://github.com/Rahid-Khan/ml-paper). In Streamlit Community Cloud, point the deployment at `app.py` and select Python 3.12. The deployment installs `requirements.txt`. The app uses the selected checkpoint, `results.json`, and the model comparison plots. Test a sample upload on the public deployment and add its link here.
 
-**Live app:** Pending public deployment.
+**Live app:** https://rahid-ml-paper.streamlit.app/ (Streamlit Community Cloud, Python 3.12; verified live 26 Dec 2026). Note: Community Cloud apps sleep after inactivity — open the link and wake it before a presentation, then run one sample prediction.
 
 ## References
 
