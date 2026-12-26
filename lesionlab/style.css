@@ -1,40 +1,170 @@
+/* Light, professional theme for the HAM10000 classification demo. */
+
 .block-container {
-    max-width: 1160px;
-    padding-top: 2.8rem;
+    max-width: 1180px;
+    padding-top: 2.4rem;
     padding-bottom: 3rem;
 }
 
 .project-hero {
     color: #fbfcf7;
-    background: linear-gradient(115deg, #112e27 10%, #1b473a 70%, #27634f);
-    border: 1px solid #376a57;
+    background: linear-gradient(115deg, #0f2b23 5%, #17493a 55%, #1f6a52 100%);
+    border: 1px solid #2c5f4c;
     border-radius: 24px;
-    padding: clamp(1.55rem, 3vw, 2.35rem);
-    margin: 0.35rem 0 1.15rem;
+    padding: clamp(1.6rem, 3.5vw, 2.6rem);
+    margin: 0.35rem 0 1rem;
+    box-shadow: 0 14px 34px rgba(15, 43, 35, 0.18);
 }
 
-.project-hero p {
-    font-size: 0.95rem;
-    color: #d1eadb;
+.hero-kicker {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #a9d8c3;
     margin: 0;
 }
 
 .project-hero h1 {
-    font-family: Georgia, serif;
+    font-family: Georgia, "Times New Roman", serif;
     color: #fffef3;
-    font-size: clamp(2.35rem, 6vw, 3.75rem);
+    font-size: clamp(2.3rem, 5.5vw, 3.7rem);
     font-weight: 500;
-    line-height: 1.01;
-    letter-spacing: -0.045em;
-    margin: 0.85rem 0 0.95rem;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    margin: 0.8rem 0 0.9rem;
     padding: 0;
-    max-width: 15ch;
 }
 
 .project-hero .project-description {
-    max-width: 60ch;
-    font-size: 1.03rem;
-    line-height: 1.6;
+    max-width: 68ch;
+    font-size: 1.05rem;
+    line-height: 1.62;
+    color: #e3f0e8;
+    margin: 0;
+}
+
+.hero-model {
+    margin: 1.1rem 0 0;
+    font-size: 0.95rem;
+    color: #cfe7d9;
+}
+
+.hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.15rem;
+}
+
+.hero-stats span {
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    padding: 0.42rem 0.9rem;
+    font-size: 0.92rem;
+    color: #eaf4ee;
+}
+
+.hero-stats strong {
+    color: #ffffff;
+    font-size: 1.02rem;
+}
+
+.disclaimer {
+    background: #fdf6e7;
+    border: 1px solid #ecd9ac;
+    border-left: 5px solid #c98f2d;
+    border-radius: 12px;
+    color: #5c4718;
+    padding: 0.85rem 1.1rem;
+    margin: 0 0 1.2rem;
+    font-size: 0.98rem;
+    line-height: 1.5;
+}
+
+.prediction-card {
+    background: linear-gradient(120deg, #eef5ef, #e2efe6);
+    border: 1px solid #c4dccb;
+    border-radius: 16px;
+    padding: 1.05rem 1.25rem;
+    margin: 0.4rem 0 1rem;
+}
+
+.prediction-label {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #3d6a58;
+}
+
+.prediction-name {
+    margin: 0.3rem 0 0.25rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    color: #123528;
+}
+
+.prediction-score {
+    margin: 0;
+    color: #33584a;
+    font-size: 0.98rem;
+}
+
+.top-three {
+    margin: 0.35rem 0 1.1rem;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.top-row {
+    display: grid;
+    grid-template-columns: 1.6rem minmax(9rem, 1.4fr) 1fr 3.6rem;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 0.95rem;
+    color: #18302a;
+}
+
+.top-rank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: #176d57;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.top-name small {
+    color: #5a7268;
+}
+
+.top-bar {
+    display: block;
+    height: 0.62rem;
+    border-radius: 999px;
+    background: #e3ece4;
+    overflow: hidden;
+}
+
+.top-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2a8a6c, #176d57);
+}
+
+.top-score {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
 }
 
 .project-footer {
@@ -46,26 +176,51 @@
 }
 
 [data-testid="stMetric"] {
-    padding: 0.8rem 1rem;
-    border-radius: 12px;
-    background: #eef3eb;
+    padding: 0.85rem 1rem;
+    border: 1px solid #dbe6dc;
+    border-radius: 14px;
+    background: #f2f6f0;
+    box-shadow: 0 2px 8px rgba(24, 48, 42, 0.05);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #496259;
+    font-weight: 650;
 }
 
 [data-testid="stTabs"] [role="tab"] {
     font-weight: 650;
-    padding: 0.5rem 0.35rem;
+    font-size: 1.02rem;
+    padding: 0.55rem 0.4rem;
 }
 
 [data-testid="stFileUploaderDropzone"] {
-    border: 1px dashed #789889;
-    border-radius: 12px;
+    border: 1.5px dashed #789889;
+    border-radius: 14px;
+    background: #fbfcfa;
 }
 
-@media (min-width: 960px) {
-    .project-hero h1 { max-width: none; }
+[data-testid="stImage"] img {
+    border-radius: 14px;
+    border: 1px solid #dbe6dc;
 }
 
-@media (max-width: 600px) {
-    .block-container { padding-top: 1.3rem; }
-    .project-hero { border-radius: 16px; }
+@media (max-width: 700px) {
+    .block-container {
+        padding-top: 1.2rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .project-hero {
+        border-radius: 16px;
+    }
+    .top-row {
+        grid-template-columns: 1.6rem 1fr 3.6rem;
+    }
+    .top-bar {
+        display: none;
+    }
+    .prediction-name {
+        font-size: 1.45rem;
+    }
 }
