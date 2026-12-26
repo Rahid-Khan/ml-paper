@@ -85,7 +85,7 @@ def build_report(args):
     story.append(Spacer(1, 31 * mm))
     paragraph("CITY UNIVERSITY OF SCIENCE &amp; INFORMATION TECHNOLOGY", "ReportKicker")
     paragraph("Skin Lesion Image<br/>Classification", "ReportTitle")
-    paragraph("Custom convolutional neural networks on HAM10000")
+    paragraph("Custom CNNs and a transfer-learning production model on HAM10000")
     story.append(Spacer(1, 13 * mm))
     table([
         ["Course", "CSC-342(L) Artificial Neural Networks and Deep Learning"],
@@ -97,11 +97,13 @@ def build_report(args):
     paragraph("Educational demonstration only. Predictions are unsuitable for clinical decisions.", "ReportCaption")
     story.append(PageBreak())
 
+    production = next((m for m in models if m["key"] == "efficientnet"), None)
     heading("Abstract")
     paragraph(
         f"Three custom convolutional neural networks were trained from scratch to predict the seven "
-        f"HAM10000 lesion types. A shared lesion-level split was used to compare a baseline, "
-        f"augmentation, and augmentation with dropout. The validation-selected configuration was "
+        f"HAM10000 lesion types, alongside a production EfficientNetV2B0 transfer-learning model "
+        f"whose ImageNet-pretrained backbone was fine-tuned on the same data. A shared "
+        f"lesion-level split was used for every model. The validation-selected configuration was "
         f"{escape(selected['name'])}. It achieved {selected['accuracy']:.1%} accuracy and "
         f"{selected['macro_f1']:.3f} macro F1 on the held-out test images."
     )
@@ -142,7 +144,10 @@ def build_report(args):
     heading("Data preprocessing")
     paragraph(
         f"Images were decoded as RGB, oriented using EXIF metadata, and resized with aspect-ratio "
-        f"preserving padding to {data['image_size']} x {data['image_size']}. The model rescales pixels "
+        f"preserving padding ({data['image_size']} x {data['image_size']} for the custom CNNs"
+        + (f", {production['image_size']} x {production['image_size']} for the production model"
+           if production else "")
+        + "). The models rescale pixels "
         "to the range [0, 1]. Lesions were stratified by class and assigned to approximately "
         "70% training, 15% validation, and 15% testing. All views of each lesion stayed together."
     )
@@ -158,6 +163,18 @@ def build_report(args):
         "and ReLU. The first convolution has stride 2, and max pooling follows the first three blocks. "
         "Global average pooling feeds a 96-unit ReLU dense layer followed by seven softmax outputs."
     )
+    if production:
+        heading("Production transfer-learning model")
+        paragraph(
+            "The production demo model is not trained from scratch. An EfficientNetV2B0 "
+            "backbone pretrained on ImageNet is fine-tuned on HAM10000 in two stages: the "
+            "new classification head (global average pooling, a 256-unit dense layer, "
+            "dropout, and seven softmax outputs) is trained with the backbone frozen, then "
+            "the top backbone blocks are fine-tuned at a low learning rate with batch "
+            "normalization kept frozen. It uses the same lesion-level split and validation "
+            "macro F1 checkpoint selection as the custom CNNs, so the held-out test "
+            "comparison is direct."
+        )
     heading("Model implementation")
     paragraph(
         "TensorFlow/Keras implements the shared architecture and training loop. All convolution "
@@ -199,7 +216,11 @@ def build_report(args):
         f"{escape(strongest['name'])} recorded the highest held-out macro F1 "
         f"({strongest['macro_f1']:.3f}). The measured macro F1 change from baseline to augmentation "
         f"was {models[1]['macro_f1'] - models[0]['macro_f1']:+.3f}, and adding dropout changed it by "
-        f"{models[2]['macro_f1'] - models[1]['macro_f1']:+.3f}. These differences describe one split and seed."
+        f"{models[2]['macro_f1'] - models[1]['macro_f1']:+.3f}."
+        + (f" Transfer learning changed test macro F1 by "
+           f"{production['macro_f1'] - models[0]['macro_f1']:+.3f} relative to the baseline CNN."
+           if production else "")
+        + " These differences describe one split and seed."
     )
     heading("Evaluation metrics and discussion")
     lowest = min(CLASS_CODES, key=lambda code: selected["per_class"][code]["recall"])
@@ -246,8 +267,10 @@ def build_report(args):
     paragraph(link(args.live_url))
     heading("Conclusion")
     paragraph(
-        "The experiment demonstrates a complete custom CNN classification workflow from "
-        "lesion-level splitting through model selection, evaluation, and interactive inference."
+        "The experiment demonstrates a complete classification workflow from lesion-level "
+        "splitting through model selection, evaluation, and interactive inference, and "
+        "quantifies the gain from transfer learning over custom CNNs trained from scratch "
+        "on the same held-out data."
     )
     heading("Limitations and future improvements")
     paragraph(
