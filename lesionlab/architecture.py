@@ -11,53 +11,51 @@ import json
 
 BLOCKS = [
     {
-        "id": "input", "title": "Input", "shape": "160 × 160 × 3",
+        "id": "input", "tag": "input", "title": "Input", "shape": "160 × 160 × 3",
         "detail": "The dermoscopic image is resized to 160 × 160 and preprocessed "
                   "the VGG16 way: RGB channels are reversed to BGR and the ImageNet "
                   "channel means are subtracted, matching the data the pretrained "
                   "weights expect.",
     },
     {
-        "id": "block1", "title": "Block 1", "shape": "80 × 80 × 64",
+        "id": "block1", "tag": "frozen", "title": "Block 1", "shape": "80 × 80 × 64",
         "detail": "Two 3 × 3 convolutions with 64 filters learn edges, colour "
                   "contrasts and fine texture. Max pooling halves the spatial size. "
                   "These ImageNet features stay frozen during fine-tuning.",
     },
     {
-        "id": "block2", "title": "Block 2", "shape": "40 × 40 × 128",
+        "id": "block2", "tag": "frozen", "title": "Block 2", "shape": "40 × 40 × 128",
         "detail": "Two 3 × 3 convolutions with 128 filters combine edges into "
                   "corners, blobs and pigment-network fragments, then pooling "
                   "halves the size again. Frozen during fine-tuning.",
     },
     {
-        "id": "block3", "title": "Block 3", "shape": "20 × 20 × 256",
+        "id": "block3", "tag": "frozen", "title": "Block 3", "shape": "20 × 20 × 256",
         "detail": "Three 3 × 3 convolutions with 256 filters detect larger "
                   "structures: streaks, dots, globules and border patterns. "
                   "Frozen during fine-tuning.",
     },
     {
-        "id": "block4", "title": "Block 4", "shape": "10 × 10 × 512",
+        "id": "block4", "tag": "frozen", "title": "Block 4", "shape": "10 × 10 × 512",
         "detail": "Three 3 × 3 convolutions with 512 filters build high-level "
-                  "lesion-part representations. This is the last frozen block; "
-                  "its activations are cached during training so block 5 can be "
-                  "fine-tuned efficiently on CPU.",
+                  "lesion-part representations. This is the last block whose "
+                  "ImageNet weights stay frozen during fine-tuning.",
     },
     {
-        "id": "block5", "title": "Block 5 ★", "shape": "5 × 5 × 512",
+        "id": "block5", "tag": "fine-tuned", "title": "Block 5 ★", "shape": "5 × 5 × 512",
         "detail": "The fine-tuned block. Its three 512-filter convolutions were "
                   "unfrozen and trained on HAM10000 at a low learning rate "
                   "(2 × 10⁻⁵, cosine decay), adapting ImageNet features to skin "
-                  "lesion patterns without destroying them. In the frozen model "
-                  "this block stays at its ImageNet weights.",
+                  "lesion patterns without destroying them.",
     },
     {
-        "id": "gap", "title": "Global Pool", "shape": "512",
+        "id": "gap", "tag": "head", "title": "Global Pool", "shape": "512",
         "detail": "Global average pooling averages each of the 512 feature maps "
                   "into one number, giving a compact 512-value summary of the "
                   "whole lesion and far fewer parameters than a flattened layer.",
     },
     {
-        "id": "dense", "title": "Dense Head", "shape": "256 → 7",
+        "id": "dense", "tag": "head", "title": "Dense Head", "shape": "256 → 7",
         "detail": "A new classification head trained on HAM10000: a 256-unit "
                   "ReLU layer, dropout for regularization, and a 7-unit softmax "
                   "output — one score for each HAM10000 lesion type.",
@@ -76,51 +74,56 @@ def architecture_html(feature_maps: dict, maps_are_real: bool) -> str:
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Geist","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
          background:#FFFFFF; color:#18181B; padding: 4px 2px; }
-  .flow { display:flex; flex-wrap:wrap; align-items:stretch; gap:0; }
-  .node { flex:1 1 104px; min-width:104px; border:1px solid #E4E4E7; border-radius:14px;
-          background:#FFFFFF; padding:14px 10px 12px; text-align:center; cursor:pointer;
+  .flow { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:14px; }
+  .node { min-width:0; border:1px solid #E4E4E7; border-radius:14px;
+          background:#FFFFFF; padding:12px 6px 10px; text-align:center; cursor:pointer;
           transition:border-color .25s ease, background .25s ease, transform .25s ease;
-          position:relative; }
+          position:relative; font:inherit; color:inherit; }
+  .node:not(:last-child)::after { content:"\2192"; position:absolute; right:-15px; top:50%;
+          transform:translateY(-50%); color:#A1A1AA; font-size:14px; pointer-events:none; }
   .node:hover { border-color:#18181B; transform:translateY(-2px); }
   .node.active { border-color:#18181B; background:#F4F4F5; }
   .node.pulse { border-color:#16A34A; box-shadow:0 0 0 3px rgba(22,163,74,.16); }
-  .node .t { font-weight:700; font-size:15px; letter-spacing:-.01em; }
-  .node .s { color:#71717A; font-size:12px; margin-top:5px; font-variant-numeric:tabular-nums; }
-  .node .bar { height:5px; border-radius:99px; background:#F4F4F5; margin:11px 6px 0; overflow:hidden; }
+  .node.fine { border-color:#16A34A; background:rgba(22,163,74,.05); }
+  .node .t { font-weight:700; font-size:14px; letter-spacing:-.01em; white-space:nowrap; }
+  .node .s { color:#71717A; font-size:11.5px; margin-top:4px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .node .tag { display:inline-block; margin-top:7px; font-size:10px; font-weight:650;
+          letter-spacing:.08em; text-transform:uppercase; color:#71717A;
+          border:1px solid #E4E4E7; border-radius:999px; padding:2px 7px; background:#FFFFFF; }
+  .node.fine .tag { color:#16A34A; border-color:rgba(22,163,74,.45); }
+  .node .bar { height:5px; border-radius:99px; background:#F4F4F5; margin:9px 4px 0; overflow:hidden; }
   .node .bar i { display:block; height:100%; width:0; background:#18181B; border-radius:99px;
                  transition:width .5s ease; }
   .node.pulse .bar i, .node.active .bar i { width:100%; }
-  .arrow { align-self:center; color:#A1A1AA; font-size:17px; padding:0 3px; flex:0 0 auto;
-           animation:nudge 1.6s ease-in-out infinite; }
-  @keyframes nudge { 0%,100%{transform:translateX(0);opacity:.55} 50%{transform:translateX(3px);opacity:1} }
-  .panel { margin-top:16px; border:1px solid #E4E4E7; border-radius:16px; padding:20px;
-           display:grid; grid-template-columns:1.25fr 1fr; gap:24px; }
-  .panel h3 { font-size:20px; letter-spacing:-.02em; }
-  .panel .shape { color:#71717A; font-size:13px; margin:4px 0 10px; font-variant-numeric:tabular-nums; }
-  .panel p { color:#52525B; line-height:1.65; font-size:15px; }
+  .panel { margin-top:14px; border:1px solid #E4E4E7; border-radius:16px; padding:18px;
+           display:grid; grid-template-columns:1.25fr 1fr; gap:22px; }
+  .panel h3 { font-size:19px; letter-spacing:-.02em; }
+  .panel .shape { color:#71717A; font-size:13px; margin:4px 0 9px; font-variant-numeric:tabular-nums; }
+  .panel p { color:#52525B; line-height:1.6; font-size:14.5px; }
   .maps-title { font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase;
-                color:#71717A; margin-bottom:10px; }
-  .maps { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+                color:#71717A; margin-bottom:9px; }
+  .maps { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; }
   .maps figure { text-align:center; }
   .maps img { width:100%; aspect-ratio:1; object-fit:cover; border:1px solid #E4E4E7;
               border-radius:10px; image-rendering:pixelated; background:#F4F4F5;
               animation:mapin .55s ease both; }
-  .maps figcaption { color:#71717A; font-size:11px; margin-top:5px; }
+  .maps figcaption { color:#71717A; font-size:11px; margin-top:4px; }
   @keyframes mapin { from{opacity:0; transform:scale(.92)} to{opacity:1; transform:scale(1)} }
-  .kernel-wrap { margin-top:18px; display:flex; gap:16px; align-items:center; }
-  .kernel-grid { display:grid; grid-template-columns:repeat(8,15px); gap:2px; flex:0 0 auto; }
-  .kernel-grid i { width:15px; height:15px; border-radius:3px; background:#F4F4F5;
+  .kernel-wrap { margin-top:14px; display:flex; gap:14px; align-items:center; }
+  .kernel-grid { display:grid; grid-template-columns:repeat(8,13px); gap:2px; flex:0 0 auto; }
+  .kernel-grid i { width:13px; height:13px; border-radius:3px; background:#F4F4F5;
                    border:1px solid #E4E4E7; transition:background .18s ease, border-color .18s ease; }
   .kernel-grid i.on { background:#18181B; border-color:#18181B; }
   .kernel-grid i.hot { background:#16A34A; border-color:#16A34A; }
-  .kernel-note { color:#52525B; font-size:13.5px; line-height:1.6; }
+  .kernel-note { color:#52525B; font-size:13px; line-height:1.55; }
   .kernel-note strong { color:#18181B; }
-  .hint { color:#71717A; font-size:13px; margin-top:12px; }
+  .hint { color:#71717A; font-size:12.5px; margin-top:10px; line-height:1.5; }
   @media (max-width:760px){
-    .panel{grid-template-columns:1fr; padding:16px;}
-    .node{flex-basis:30%;}
-    .arrow{display:none;}
-    .kernel-wrap{flex-direction:column; align-items:flex-start;}
+    .flow{grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px;}
+    .node:not(:last-child)::after{display:none;}
+    .node .t{font-size:12.5px;} .node .s{font-size:10.5px;}
+    .panel{grid-template-columns:1fr; padding:14px; gap:14px;}
+    .kernel-wrap{display:none;}
   }
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:.01ms !important; transition-duration:.01ms !important;}
@@ -145,7 +148,8 @@ def architecture_html(feature_maps: dict, maps_are_real: bool) -> str:
     <div class="maps-title" id="maps-title">Feature maps</div>
     <div class="maps" id="maps"></div>
     <p class="hint">Click any block above to expand how it works. The green pulse
-    traces forward propagation from input to output.</p>
+    traces forward propagation from input to output. Feature maps are
+    activations, not proof of the decision.</p>
   </div>
 </div>
 <script>
@@ -153,16 +157,13 @@ const DATA = __PAYLOAD__;
 const flow = document.getElementById('flow');
 const nodes = [];
 DATA.blocks.forEach((block, i) => {
-  if (i > 0) {
-    const arrow = document.createElement('div');
-    arrow.className = 'arrow'; arrow.textContent = '→';
-    flow.appendChild(arrow);
-  }
   const node = document.createElement('button');
-  node.className = 'node'; node.type = 'button';
-  node.setAttribute('aria-label', block.title + ' ' + block.shape);
+  node.className = 'node' + (block.tag === 'fine-tuned' ? ' fine' : '');
+  node.type = 'button';
+  node.setAttribute('aria-label', block.title + ' ' + block.shape + ' ' + block.tag);
   node.innerHTML = '<div class="t">' + block.title + '</div><div class="s">' +
-    block.shape + '</div><div class="bar"><i></i></div>';
+    block.shape + '</div><span class="tag">' + block.tag + '</span>' +
+    '<div class="bar"><i></i></div>';
   node.addEventListener('click', () => select(i, true));
   flow.appendChild(node);
   nodes.push(node);
@@ -194,6 +195,7 @@ function select(i, user) {
       'Feature maps appear for the convolutional blocks (1–5) once an image is classified.</p>';
   }
   if (user) restartPulse();
+  if (typeof fitFrame === 'function') setTimeout(fitFrame, 30);
 }
 let pulseTimer = null, pulseIndex = 0;
 function restartPulse() {
@@ -223,6 +225,20 @@ setInterval(() => {
 }, 260);
 select(5, false);
 restartPulse();
+// Fit the Streamlit iframe to the content so no blank space is left below.
+function fitFrame() {
+  try {
+    if (window.frameElement) {
+      const panel = document.querySelector('.panel');
+      const bottom = panel.getBoundingClientRect().bottom + window.scrollY;
+      window.frameElement.style.height = Math.ceil(bottom + 10) + 'px';
+    }
+  } catch (e) { /* fixed height fallback */ }
+}
+window.addEventListener('load', fitFrame);
+window.addEventListener('resize', fitFrame);
+setTimeout(fitFrame, 60);
+setTimeout(fitFrame, 400);
 </script>
 </body></html>
 """.replace("__PAYLOAD__", payload)

@@ -11,20 +11,9 @@ CLASSES = {
 }
 CLASS_CODES = tuple(CLASSES)
 
-# TL-02 three-way comparison: custom CNN vs VGG16 frozen vs VGG16 fine-tuned.
+# Deployed model for the app UI. Experiment artifacts for the full
+# TL-02 study live under artifacts/ and are documented in the report.
 MODEL_INFO = {
-    "baseline": {
-        "name": "Custom CNN",
-        "kind": "Custom CNN trained from scratch",
-        "image_size": 96,
-        "artifact": "baseline/model.keras",
-    },
-    "vgg16_frozen": {
-        "name": "VGG16 (frozen feature extraction)",
-        "kind": "ImageNet-pretrained VGG16, backbone frozen, trained head",
-        "image_size": 160,
-        "artifact": "vgg16_frozen/model.tflite",
-    },
     "vgg16_finetuned": {
         "name": "VGG16 (fine-tuned)",
         "kind": "ImageNet-pretrained VGG16, block 5 fine-tuned at low learning rate",
