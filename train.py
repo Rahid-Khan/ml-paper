@@ -1,4 +1,4 @@
-"""Train and compare three custom CNNs on a shared HAM10000 split."""
+"""Train the custom CNN baseline on the shared HAM10000 split (TL-02)."""
 
 import argparse
 from datetime import datetime, timezone
