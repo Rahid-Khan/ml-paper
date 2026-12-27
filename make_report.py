@@ -1,8 +1,8 @@
 """Build the CSC-342(L) TL-02 submission PDF.
 
-All 20 sections required by the final-term instructions, kept concise:
-title page plus 19 numbered sections. Every number is read from
-artifacts/results.json; nothing is hard-coded.
+Simple structure: title page plus 13 numbered sections covering every
+item required by the final-term instructions. No UI screenshots.
+Every number is read from artifacts/results.json; nothing is hard-coded.
 """
 
 import argparse
@@ -87,9 +87,11 @@ def build_report(args):
 
     def table(rows, widths, caption=None, right_from=None, highlight_last=False):
         """rows[0] is the header; columns >= right_from are right-aligned."""
+        caption_para = None
         if caption:
             table_no[0] += 1
-            paragraph(f"<b>Table {table_no[0]}.</b> {caption}", "ReportCaption")
+            caption_para = Paragraph(f"<b>Table {table_no[0]}.</b> {caption}",
+                                     styles["ReportCaption"])
         formatted = []
         for r, row in enumerate(rows):
             cells = []
@@ -116,7 +118,8 @@ def build_report(args):
         if highlight_last:
             style.append(("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#F0FDF4")))
         item.setStyle(TableStyle(style))
-        story.extend([item, Spacer(1, 6)])
+        block = ([caption_para] if caption_para else []) + [item, Spacer(1, 6)]
+        story.append(KeepTogether(block))
 
     def scaled_image(path, width, max_height):
         image = Image(str(path))
@@ -202,25 +205,19 @@ def build_report(args):
     paragraph("<b>Keywords:</b> transfer learning; VGG16; HAM10000; skin lesion "
               "classification; fine-tuning; Streamlit.", "ReportNote")
 
-    # ---- 3. Introduction ---------------------------------------------------
-    heading("Introduction")
-    paragraph(
-        "Convolutional neural networks learn hierarchical image features — edges and "
-        "textures in early layers, lesion structures in deeper layers. Training from "
-        "random weights needs large labelled datasets, whereas transfer learning "
-        "reuses features learned on a large source dataset (ImageNet) and adapts them "
-        "to the target task. This project measures how much that reuse helps on a "
-        "medical-image benchmark of about ten thousand strongly imbalanced images.")
-
-    # ---- 4. Problem statement ----------------------------------------------
-    heading("Problem statement")
+    # ---- Introduction and problem -------------------------------------------
+    heading("Introduction and problem statement")
     paragraph(
         "Given one RGB dermoscopic image, predict its lesion type among the seven "
-        "HAM10000 classes (akiec, bcc, bkl, df, mel, nv, vasc) and report a score for "
-        "every class. The system demonstrates transfer learning for education; it is "
-        "not a diagnostic tool.")
+        "HAM10000 classes (akiec, bcc, bkl, df, mel, nv, vasc) and report a score "
+        "for every class. Convolutional networks learn hierarchical image features, "
+        "but training from random weights needs large labelled datasets. Transfer "
+        "learning instead reuses features learned on ImageNet and adapts them to "
+        "the target task; this project measures how much that reuse helps on a "
+        "medical-image benchmark of about ten thousand imbalanced images. The "
+        "system is an educational demonstration, not a diagnostic tool.")
 
-    # ---- 5. Objectives -------------------------------------------------------
+    # ---- Objectives -------------------------------------------------------
     heading("Project objectives")
     for item in [
         "Build a reproducible HAM10000 pipeline with a lesion-level 70/15/15 split.",
@@ -234,7 +231,7 @@ def build_report(args):
         paragraph(f"- &nbsp;{item}")
 
     # ---- 6. Dataset ----------------------------------------------------------
-    heading("Dataset description and source")
+    heading("Dataset and preprocessing")
     paragraph(
         f"HAM10000 contains {sum(p['images'] for p in data['split'].values()):,} "
         "dermoscopic images of pigmented skin lesions (Medical University of Vienna "
@@ -262,16 +259,14 @@ def build_report(args):
                 + ", ".join(f"{n} {data['split'][n]['lesions']:,}" for n in split_names) + ").",
         right_from=2, highlight_last=True)
 
-    # ---- 7. Preprocessing ----------------------------------------------------
-    heading("Data preprocessing")
     paragraph(
-        "Images are decoded as RGB and EXIF-oriented. The custom CNN uses 96 x 96 "
-        "aspect-preserving padded inputs rescaled to [0, 1]; the VGG16 models use "
-        "160 x 160 inputs with standard VGG16 preprocessing (RGB to BGR, ImageNet "
-        "mean subtraction), applied identically in training and in the app. VGG16 "
-        "training adds one augmented copy of each training image (flips, +/-30-degree "
-        "rotation, zoom crop, brightness/contrast/colour jitter; 14,072 samples). "
-        "Class weights and label smoothing (0.05) counter the label imbalance.")
+        "<b>Preprocessing.</b> Images are decoded as RGB and EXIF-oriented. The "
+        "custom CNN uses 96 x 96 aspect-preserving padded inputs rescaled to "
+        "[0, 1]; the VGG16 models use 160 x 160 inputs with standard VGG16 "
+        "preprocessing (RGB to BGR, ImageNet mean subtraction), applied identically "
+        "in training and in the app. VGG16 training adds one augmented copy of each "
+        "training image (flips, rotation, zoom, colour jitter; 14,072 samples); "
+        "class weights and label smoothing (0.05) counter the label imbalance.")
 
     # ---- 8. Architecture -----------------------------------------------------
     heading("Proposed model architecture")
@@ -294,20 +289,21 @@ def build_report(args):
         "early features are preserved.")
 
     # ---- 9. Implementation ---------------------------------------------------
-    heading("Model implementation")
+    heading("Implementation and training")
     paragraph(
-        "Training is implemented in Python with TensorFlow/Keras (train.py, "
-        "train_vgg16.py) and the deployed interface in Streamlit (app.py), as "
-        "required. Frozen blocks 1-4 are run once and their activations cached, "
-        "which is mathematically identical to freezing them every epoch (VGG16 has "
-        "no stateful layers) and makes CPU training feasible. The deployed models "
-        "ship as quantized TFLite artifacts (about 15 MB each); the app loads the "
-        "actual fine-tuned artifact, predicts dynamically for every image, and "
-        "averages flip test-time augmentation. Reported VGG16 metrics are measured "
-        "on these shipped artifacts, exactly as the app predicts.")
+        "Training uses Python with TensorFlow/Keras (train.py, train_vgg16.py); "
+        "the interface uses Streamlit (app.py), as required. Frozen blocks 1-4 "
+        "are run once and their activations cached — mathematically identical to "
+        "freezing them every epoch, since VGG16 has no stateful layers — which "
+        "makes CPU training feasible. The deployed models ship as quantized "
+        "TFLite artifacts (about 15 MB each); the app loads the actual fine-tuned "
+        "artifact, predicts dynamically, and averages flip test-time augmentation. "
+        "Reported VGG16 metrics are measured on these shipped artifacts, exactly "
+        "as the app predicts. Improvement techniques: transfer learning, data "
+        "augmentation, class weighting, label smoothing, head dropout, "
+        "low-learning-rate fine-tuning of block 5 only, and early stopping with "
+        "best-checkpoint selection on validation macro F1.")
 
-    # ---- 10. Training configuration ------------------------------------------
-    heading("Training and configuration")
     table(
         [["Model", "Input", "Optimizer / learning rate", "Batch", "Best ep.", "Val. F1"],
          ["Custom CNN", "96 x 96", "Adam, lr 0.001 (plateau reduction)",
@@ -323,18 +319,8 @@ def build_report(args):
         "Every checkpoint was selected by validation macro F1 with early stopping; "
         "the test set was not used for training or tuning.")
 
-    # ---- 11. Improvement techniques ------------------------------------------
-    heading("Model improvement techniques")
-    paragraph(
-        "Transfer learning is the main improvement over the from-scratch baseline. "
-        "Supporting techniques: data augmentation, class weighting and label "
-        "smoothing for imbalance, dropout in the head, low-learning-rate fine-tuning "
-        "restricted to block 5, early stopping with best-checkpoint selection, flip "
-        "test-time augmentation, and quantization for deployment (its effect was "
-        "measured and is included in the deployed-artifact metrics below).")
-
     # ---- 12. Results ---------------------------------------------------------
-    heading("Experimental results")
+    heading("Results and model comparison")
     paragraph(
         f"Held-out test set: {data['split']['test']['images']:,} images "
         f"({data['split']['test']['lesions']:,} lesions), evaluated once per final "
@@ -370,10 +356,8 @@ def build_report(args):
                           "matrix, image counts (right).", styles["ReportCaption"]),
             ]))
 
-    # ---- 13. Comparison ------------------------------------------------------
-    heading("Model comparison")
     paragraph(
-        f"Frozen VGG16 improved macro F1 over the custom CNN by "
+        f"<b>Comparison.</b> Frozen VGG16 improved macro F1 over the custom CNN by "
         f"{frozen['macro_f1'] - custom['macro_f1']:+.3f} and accuracy by "
         f"{(frozen['accuracy'] - custom['accuracy']) * 100:+.1f} points: ImageNet "
         "features transfer well to dermoscopy even without adaptation. Fine-tuning "
@@ -406,29 +390,22 @@ def build_report(args):
         caption="Per-class test results, fine-tuned VGG16 (deployed model).",
         right_from=2)
 
-    # ---- 15. Screenshots -----------------------------------------------------
-    heading("Streamlit application screenshots")
+    # ---- Streamlit application ------------------------------------------------
+    heading("Streamlit application")
     paragraph(
-        "The single-page app provides the classifier (upload or dataset example, "
-        "prediction with all seven scores), an animated VGG16 architecture explorer "
-        "with real feature maps and click-to-expand layer details, the three-way "
-        "comparison, and the dataset/method summary.")
-    if args.screenshot:
-        labels = {"classification": "Classification view: image input, prediction "
-                                     "and seven class scores.",
-                  "comparison": "Model comparison view: three-way results and charts."}
-        for screenshot in args.screenshot:
-            figure(screenshot, 160 * mm, 112 * mm,
-                   labels.get(screenshot.stem, "Streamlit interface."))
-    else:
-        paragraph("Screenshots are in the repository screenshots/ folder and the "
-                  "live app linked below.", "ReportNote")
+        "The single-page Streamlit app loads the fine-tuned VGG16 model and "
+        "predicts dynamically: an evaluator uploads a JPEG/PNG image (validated, "
+        "maximum 12 MB) or runs a built-in dataset example, and sees the predicted "
+        "class with all seven class scores. It also shows an animated VGG16 "
+        "architecture explorer with real feature maps and click-to-expand layer "
+        "details, the three-way comparison above, and a short dataset/method "
+        "summary. Educational demonstration only — predictions must not be used "
+        f"for medical decisions. Live app: {link(live_url)}")
 
-    # ---- 16-17. Links --------------------------------------------------------
-    heading("GitHub repository link")
-    paragraph(link(github_url))
-    heading("Live deployment link")
-    paragraph(link(live_url))
+    # ---- Submission links ------------------------------------------------------
+    heading("Submission links")
+    paragraph(f"<b>GitHub repository:</b> {link(github_url)}")
+    paragraph(f"<b>Live Streamlit application:</b> {link(live_url)}")
     paragraph(
         "Streamlit Community Cloud (Python 3.12). The app sleeps after inactivity; "
         "open the link and wake it before a presentation, then run one sample "
@@ -500,6 +477,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifacts", type=Path, default=Path("artifacts"))
     parser.add_argument("--output", type=Path, default=Path("output/pdf/Project_Report.pdf"))
+    # Accepted for backward compatibility; screenshots are no longer included.
     parser.add_argument("--screenshot", type=Path, action="append", default=[])
     parser.add_argument("--github-url", default=GITHUB_URL)
     parser.add_argument("--live-url", default=LIVE_URL)
@@ -507,8 +485,6 @@ def main():
     for url in (args.github_url, args.live_url):
         if url and (urlparse(url).scheme not in {"https", "http"} or not urlparse(url).netloc):
             parser.error("Use a complete HTTP or HTTPS URL for the repository and deployed app.")
-    if any(not screenshot.is_file() for screenshot in args.screenshot):
-        parser.error("One or more screenshot files do not exist.")
     if not (args.artifacts / "results.json").is_file():
         parser.error("Train the models before generating the report.")
     build_report(args)
