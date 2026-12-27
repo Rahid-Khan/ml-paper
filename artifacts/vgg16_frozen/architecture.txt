@@ -1,0 +1,23 @@
+VGG16 frozen feature extraction: ImageNet-pretrained backbone fully frozen; new head = GAP -> Dense(256, ReLU) -> Dropout(0.5) -> Dense(7, softmax). Input 160x160, VGG16 preprocessing (RGB->BGR, ImageNet mean subtraction). Shipped as dynamic-range-quantized model.tflite.
+
+Model: "functional_7"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ preprocessed_image (InputLayer) │ (None, 160, 160, 3)    │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ vgg16 (Functional)              │ (None, 5, 5, 512)      │    14,714,688 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ global_pool                     │ (None, 512)            │             0 │
+│ (GlobalAveragePooling2D)        │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ head_dense (Dense)              │ (None, 256)            │       131,328 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ head_dropout (Dropout)          │ (None, 256)            │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ class_scores (Dense)            │ (None, 7)              │         1,799 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 14,847,815 (56.64 MB)
+ Trainable params: 14,847,815 (56.64 MB)
+ Non-trainable params: 0 (0.00 B)
+
