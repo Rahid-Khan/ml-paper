@@ -1,0 +1,23 @@
+VGG16 fine-tuned: blocks 1-4 frozen at ImageNet weights; block5_conv1/2/3 fine-tuned on HAM10000 at low learning rate (2e-05, cosine decay) with the classification head (GAP -> Dense(256, ReLU) -> Dropout(0.5) -> Dense(7, softmax)). Input 160x160, VGG16 preprocessing (RGB->BGR, ImageNet mean subtraction). Shipped as dynamic-range-quantized model.tflite; this is the deployed demo model.
+
+Model: "functional_9"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ preprocessed_image (InputLayer) │ (None, 160, 160, 3)    │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ vgg16 (Functional)              │ (None, 5, 5, 512)      │    14,714,688 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ global_pool                     │ (None, 512)            │             0 │
+│ (GlobalAveragePooling2D)        │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ head_dense (Dense)              │ (None, 256)            │       131,328 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ head_dropout (Dropout)          │ (None, 256)            │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ class_scores (Dense)            │ (None, 7)              │         1,799 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 14,847,815 (56.64 MB)
+ Trainable params: 14,847,815 (56.64 MB)
+ Non-trainable params: 0 (0.00 B)
+
