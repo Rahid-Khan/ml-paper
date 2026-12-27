@@ -29,3 +29,23 @@ def model_pixels(image: Image.Image, size: int) -> np.ndarray:
         image, (size, size), method=Image.Resampling.BILINEAR, color=(0, 0, 0)
     )
     return np.asarray(fitted, dtype=np.uint8)
+
+
+# ImageNet channel means used by VGG16 preprocessing (BGR order).
+_VGG_MEANS = np.array([103.939, 116.779, 123.68], dtype=np.float32)
+
+
+def resize_square(image: Image.Image, size: int) -> np.ndarray:
+    """Direct resize to a square uint8 array (VGG16 training preprocessing)."""
+    return np.asarray(image.resize((size, size), Image.BILINEAR), dtype=np.uint8)
+
+
+def vgg16_preprocess(pixels_uint8: np.ndarray) -> np.ndarray:
+    """Keras VGG16 preprocessing: RGB -> BGR, subtract ImageNet means.
+
+    Implemented in NumPy so the app does not need the Keras applications
+    module at inference time; identical to
+    keras.applications.vgg16.preprocess_input for float inputs.
+    """
+    batch = np.asarray(pixels_uint8, dtype=np.float32)[..., ::-1]
+    return batch - _VGG_MEANS

@@ -1,4 +1,4 @@
-"""Shared label order and experiment settings."""
+"""Shared label order and TL-02 experiment settings."""
 
 CLASSES = {
     "akiec": "Actinic keratoses / intraepithelial carcinoma",
@@ -10,38 +10,36 @@ CLASSES = {
     "vasc": "Vascular lesions",
 }
 CLASS_CODES = tuple(CLASSES)
-# The three custom CNNs trained from scratch (see train.py). The tuple is
-# (display name, use augmentation, dropout rate).
-EXPERIMENTS = {
-    "baseline": ("Baseline CNN", False, 0.0),
-    "augmented": ("CNN + augmentation", True, 0.0),
-    "regularized": ("CNN + augmentation + dropout", True, 0.35),
-}
-# Production demo model: transfer learning, NOT trained from scratch.
-# The EfficientNetV2B0 backbone starts from ImageNet-pretrained weights and
-# is fine-tuned on HAM10000 (see train_production.py).
-PRODUCTION_MODEL = "efficientnet"
+
+# TL-02 three-way comparison: custom CNN vs VGG16 frozen vs VGG16 fine-tuned.
 MODEL_INFO = {
     "baseline": {
-        "name": "Baseline CNN",
-        "kind": "Custom CNN, trained from scratch",
+        "name": "Custom CNN",
+        "kind": "Custom CNN trained from scratch",
         "image_size": 96,
+        "artifact": "baseline/model.keras",
     },
-    "augmented": {
-        "name": "CNN + augmentation",
-        "kind": "Custom CNN, trained from scratch",
-        "image_size": 96,
+    "vgg16_frozen": {
+        "name": "VGG16 (frozen feature extraction)",
+        "kind": "ImageNet-pretrained VGG16, backbone frozen, trained head",
+        "image_size": 160,
+        "artifact": "vgg16_frozen/model.tflite",
     },
-    "regularized": {
-        "name": "CNN + augmentation + dropout",
-        "kind": "Custom CNN, trained from scratch",
-        "image_size": 96,
-    },
-    PRODUCTION_MODEL: {
-        "name": "EfficientNetV2B0 (transfer learning)",
-        "kind": "ImageNet-pretrained EfficientNetV2B0 backbone, fine-tuned on HAM10000",
-        "image_size": 192,
+    "vgg16_finetuned": {
+        "name": "VGG16 (fine-tuned)",
+        "kind": "ImageNet-pretrained VGG16, block 5 fine-tuned at low learning rate",
+        "image_size": 160,
+        "artifact": "vgg16_finetuned/model.tflite",
     },
 }
+DEPLOYED_MODEL = "vgg16_finetuned"
+
+# train.py trains the custom CNN only.
+EXPERIMENTS = {
+    "baseline": ("Custom CNN", False, 0.0),
+}
+
 DATASET_URL = "https://www.kaggle.com/datasets/kmader/skin-cancer-mnist-ham10000"
 PAPER_URL = "https://doi.org/10.1038/sdata.2018.161"
+GITHUB_URL = "https://github.com/Rahid-Khan/ml-paper"
+LIVE_URL = "https://rahid-ml-paper.streamlit.app/"
